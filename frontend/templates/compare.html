@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>IR Model Comparison — KrishiSearch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/main.css"/>
+<style>
+.compare-page { max-width:1200px; margin:0 auto; padding:100px 24px 80px; }
+.page-title {
+  font-family:var(--display); font-size:2.4rem; font-weight:900;
+  color:var(--soil); margin-bottom:8px;
+}
+.page-subtitle { color:var(--muted); margin-bottom:32px; }
+
+.compare-search {
+  display:flex; gap:12px; margin-bottom:40px;
+}
+.compare-input {
+  flex:1; padding:14px 20px; border-radius:40px;
+  border:2px solid var(--border); font-family:var(--body); font-size:1rem;
+  background:white; outline:none; transition:border-color 0.2s;
+}
+.compare-input:focus { border-color:var(--leaf); }
+.compare-btn {
+  padding:14px 32px; border-radius:40px; border:none;
+  background:var(--soil); color:var(--wheat); font-family:var(--body);
+  font-size:0.95rem; font-weight:600; cursor:pointer;
+}
+
+.model-columns { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; margin-bottom:40px; }
+.model-col { background:white; border-radius:var(--radius-lg); border:1.5px solid var(--border); overflow:hidden; }
+.model-col-header {
+  padding:16px 20px; border-bottom:1.5px solid var(--border);
+  background:var(--soil); color:var(--wheat);
+}
+.model-col-name { font-family:var(--mono); font-size:0.85rem; font-weight:600; }
+.model-col-desc { font-size:0.78rem; opacity:0.7; margin-top:3px; }
+.model-results { padding:12px; }
+.compare-card {
+  padding:12px; border-radius:var(--radius); border:1.5px solid var(--paper);
+  background:var(--cream); margin-bottom:8px;
+}
+.compare-card-rank { font-family:var(--mono); font-size:0.72rem; color:var(--muted); }
+.compare-card-title { font-weight:600; font-size:0.88rem; color:var(--soil); margin:4px 0; }
+.compare-card-score { font-family:var(--mono); font-size:0.72rem; color:var(--leaf); }
+
+.metrics-section { background:white; border-radius:var(--radius-lg); border:1.5px solid var(--border); padding:28px; margin-bottom:32px; }
+.metrics-title { font-family:var(--display); font-size:1.4rem; color:var(--soil); margin-bottom:20px; }
+.metrics-table { width:100%; border-collapse:collapse; }
+.metrics-table th {
+  text-align:left; padding:10px 14px; background:var(--paper);
+  font-family:var(--mono); font-size:0.78rem; color:var(--muted);
+  border-bottom:2px solid var(--border);
+}
+.metrics-table td { padding:10px 14px; border-bottom:1px solid var(--paper); font-size:0.88rem; }
+.metrics-table tr:last-child td { border-bottom:none; }
+.metric-val { font-family:var(--mono); font-weight:600; }
+.metric-best { color:var(--leaf); }
+
+.concept-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
+.concept-card {
+  background:white; border-radius:var(--radius); border:1.5px solid var(--border);
+  padding:20px;
+}
+.concept-icon { font-size:1.5rem; margin-bottom:8px; }
+.concept-name { font-family:var(--display); font-size:1rem; font-weight:700; color:var(--soil); margin-bottom:6px; }
+.concept-desc { font-size:0.83rem; color:var(--muted); line-height:1.6; }
+.concept-formula {
+  margin-top:10px; padding:8px 12px; background:var(--paper);
+  border-radius:6px; font-family:var(--mono); font-size:0.75rem; color:var(--earth);
+}
+
+@media(max-width:900px) { .model-columns { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/" class="nav-brand">🌾 KrishiSearch</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Search</a>
+    <a href="/compare" class="nav-link active">Compare Models</a>
+    <a href="/admin" class="nav-link">Admin</a>
+    <a href="/about" class="nav-link">About</a>
+  </div>
+</nav>
+
+<div class="compare-page">
+  <h1 class="page-title">IR Model Comparison</h1>
+  <p class="page-subtitle">Compare Boolean Retrieval, TF-IDF/VSM, and BM25 side-by-side with evaluation metrics</p>
+
+  <div class="compare-search">
+    <input type="text" id="cmpInput" class="compare-input" placeholder="Enter query to compare..." value="yellow spots on tomato leaves"/>
+    <button class="compare-btn" onclick="runComparison()">Compare All Models</button>
+  </div>
+
+  <div class="model-columns" id="modelColumns">
+    <div class="model-col">
+      <div class="model-col-header">
+        <div class="model-col-name">⚡ BM25</div>
+        <div class="model-col-desc">Okapi BM25 Ranking Algorithm</div>
+      </div>
+      <div class="model-results" id="bm25Results"><div style="padding:20px;text-align:center;color:var(--muted)">Run comparison to see results</div></div>
+    </div>
+    <div class="model-col">
+      <div class="model-col-header">
+        <div class="model-col-name">📐 TF-IDF / VSM</div>
+        <div class="model-col-desc">Vector Space Model + Cosine Similarity</div>
+      </div>
+      <div class="model-results" id="tfidfResults"><div style="padding:20px;text-align:center;color:var(--muted)">Run comparison to see results</div></div>
+    </div>
+    <div class="model-col">
+      <div class="model-col-header">
+        <div class="model-col-name">🔣 Boolean</div>
+        <div class="model-col-desc">Boolean Retrieval Model (AND/OR/NOT)</div>
+      </div>
+      <div class="model-results" id="boolResults"><div style="padding:20px;text-align:center;color:var(--muted)">Run comparison to see results</div></div>
+    </div>
+  </div>
+
+  <div class="metrics-section">
+    <div class="metrics-title">📊 Evaluation Metrics</div>
+    <table class="metrics-table" id="metricsTable">
+      <thead>
+        <tr>
+          <th>Model</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Avg Precision (MAP)</th><th>Results Found</th>
+        </tr>
+      </thead>
+      <tbody id="metricsBody">
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">Run comparison to see metrics</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 style="font-family:var(--display);font-size:1.6rem;color:var(--soil);margin-bottom:20px">🎓 IR Concepts Implemented</h2>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="concept-icon">📋</div>
+      <div class="concept-name">Inverted Index</div>
+      <div class="concept-desc">Maps each term to the list of documents containing it, with term frequencies and positions.</div>
+      <div class="concept-formula">index[term] → {doc_id: [pos1, pos2, ...]}</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">⚡</div>
+      <div class="concept-name">BM25 Ranking</div>
+      <div class="concept-desc">Best Match 25 probabilistic retrieval model. Considers term frequency saturation and document length normalization.</div>
+      <div class="concept-formula">IDF × tf(k₁+1) / (tf + k₁(1-b+b·dl/avgdl))</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">📐</div>
+      <div class="concept-name">TF-IDF + Cosine</div>
+      <div class="concept-desc">Term Frequency × Inverse Document Frequency, ranked by cosine similarity between query and document vectors.</div>
+      <div class="concept-formula">cos(q,d) = (q·d) / (|q|·|d|)</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">🔣</div>
+      <div class="concept-name">Boolean Retrieval</div>
+      <div class="concept-desc">Exact match retrieval using AND, OR, NOT operators on posting lists. Binary relevance (match or no match).</div>
+      <div class="concept-formula">result = A ∩ B  (AND)  |  A ∪ B  (OR)</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">✂️</div>
+      <div class="concept-name">Tokenization & Stopword Removal</div>
+      <div class="concept-desc">Text split into tokens; common words (a, the, is) removed to reduce noise and improve retrieval quality.</div>
+      <div class="concept-formula">"best fertilizer" → ["best", "fertilizer"]</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">🌿</div>
+      <div class="concept-name">Stemming</div>
+      <div class="concept-desc">Reduces words to their root form. "yellowing", "yellowed" → "yellow". Improves recall by matching variants.</div>
+      <div class="concept-formula">yellowing → yellow, farming → farm</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">🔗</div>
+      <div class="concept-name">Query Expansion</div>
+      <div class="concept-desc">Automatically adds synonyms (paddy→rice, maize→corn) to broaden the search and improve recall.</div>
+      <div class="concept-formula">q → q ∪ synonyms(q)</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">📊</div>
+      <div class="concept-name">Precision & Recall</div>
+      <div class="concept-desc">Precision = relevant retrieved / total retrieved. Recall = relevant retrieved / total relevant. F1 = harmonic mean.</div>
+      <div class="concept-formula">F1 = 2·P·R / (P+R)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function runComparison() {
+  const query = document.getElementById("cmpInput").value.trim();
+  if (!query) return;
+
+  // Show loading state
+  ["bm25Results","tfidfResults","boolResults"].forEach(id => {
+    document.getElementById(id).innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">Loading...</div>';
+  });
+
+  try {
+    const res = await fetch(`/api/compare?q=${encodeURIComponent(query)}`);
+    const data = await res.json();
+    renderModelResults("bm25Results", data.bm25);
+    renderModelResults("tfidfResults", data.tfidf);
+    renderModelResults("boolResults", data.boolean);
+    renderMetrics(data.evaluation);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function renderModelResults(containerId, results) {
+  const el = document.getElementById(containerId);
+  if (!results || !results.length) {
+    el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">No results</div>';
+    return;
+  }
+  el.innerHTML = results.map((doc, i) => `
+    <div class="compare-card">
+      <div class="compare-card-rank">#${i+1}</div>
+      <div class="compare-card-title">${esc(doc.disease && doc.disease !== "N/A" ? doc.disease : doc.crop)}</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px">${esc(doc.crop)} · ${esc(doc.category||"")}</div>
+      <div class="compare-card-score">Score: ${doc.score.toFixed(4)}</div>
+    </div>
+  `).join("");
+}
+
+function renderMetrics(eval_data) {
+  if (!eval_data) return;
+  const models = [
+    { key:"bm25",    name:"BM25" },
+    { key:"tfidf",   name:"TF-IDF" },
+    { key:"boolean", name:"Boolean" },
+  ];
+
+  const scores = models.map(m => ({
+    ...m,
+    p: eval_data[m.key]?.precision || 0,
+    r: eval_data[m.key]?.recall    || 0,
+    f: eval_data[m.key]?.f1        || 0,
+    ap: eval_data[m.key]?.ap       || 0,
+    n: (eval_data[m.key]?.results || []).length,
+  }));
+
+  const bestF = Math.max(...scores.map(s => s.f));
+
+  document.getElementById("metricsBody").innerHTML = scores.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td class="metric-val">${(s.p * 100).toFixed(1)}%</td>
+      <td class="metric-val">${(s.r * 100).toFixed(1)}%</td>
+      <td class="metric-val ${s.f === bestF ? "metric-best" : ""}">${(s.f * 100).toFixed(1)}%${s.f === bestF ? " ✓" : ""}</td>
+      <td class="metric-val">${(s.ap * 100).toFixed(1)}%</td>
+      <td class="metric-val">${s.n}</td>
+    </tr>
+  `).join("");
+}
+
+function esc(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+document.getElementById("cmpInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") runComparison();
+});
+
+// Auto-run on load
+window.addEventListener("DOMContentLoaded", () => setTimeout(runComparison, 400));
+</script>
+</body>
+</html>

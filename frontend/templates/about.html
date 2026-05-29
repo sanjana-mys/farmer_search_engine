@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>About — KrishiSearch IR System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/main.css"/>
+<style>
+.about-page { max-width:900px; margin:0 auto; padding:90px 24px 80px; }
+.about-hero { text-align:center; padding:60px 0 48px; }
+.about-title { font-family:var(--display); font-size:3rem; color:var(--soil); font-weight:900; margin-bottom:12px; }
+.about-subtitle { color:var(--muted); font-size:1.05rem; line-height:1.7; max-width:600px; margin:0 auto 24px; }
+.about-badge {
+  display:inline-block; padding:6px 18px; border-radius:20px;
+  background:var(--soil); color:var(--wheat); font-family:var(--mono); font-size:0.78rem;
+}
+
+.section { margin-bottom:48px; }
+.section-title { font-family:var(--display); font-size:1.6rem; color:var(--soil); margin-bottom:16px; padding-bottom:10px; border-bottom:2px solid var(--border); }
+
+.arch-box {
+  background:var(--paper); border:1.5px solid var(--border);
+  border-radius:var(--radius-lg); padding:24px; font-family:var(--mono);
+  font-size:0.82rem; line-height:1.8; color:var(--earth); white-space:pre;
+  overflow-x:auto;
+}
+
+.pipeline { display:flex; flex-wrap:wrap; gap:0; margin:20px 0; }
+.pipe-step {
+  flex:1; min-width:100px; padding:14px 12px; text-align:center;
+  background:var(--soil); color:var(--cream); position:relative;
+}
+.pipe-step:not(:first-child)::before {
+  content:"→"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);
+  color:var(--wheat); font-size:1.2rem; z-index:1;
+}
+.pipe-step:nth-child(even) { background:var(--earth); }
+.pipe-label { font-size:0.72rem; font-family:var(--mono); opacity:0.7; margin-bottom:4px; }
+.pipe-name { font-size:0.85rem; font-weight:600; }
+
+.tech-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; }
+.tech-item {
+  background:white; border:1.5px solid var(--border); border-radius:var(--radius);
+  padding:14px 16px;
+}
+.tech-cat { font-family:var(--mono); font-size:0.7rem; color:var(--muted); margin-bottom:6px; }
+.tech-name { font-weight:600; color:var(--soil); font-size:0.9rem; }
+.tech-desc { font-size:0.78rem; color:var(--muted); margin-top:4px; }
+
+.ref-list { list-style:none; }
+.ref-list li {
+  padding:10px 0; border-bottom:1px solid var(--paper);
+  font-size:0.88rem; color:var(--text); line-height:1.5;
+}
+.ref-list li::before { content:"["; color:var(--muted); }
+.ref-num { color:var(--muted); font-family:var(--mono); }
+
+.roadmap { list-style:none; }
+.roadmap li {
+  display:flex; gap:16px; padding:14px 0; border-bottom:1px solid var(--paper);
+}
+.rm-num {
+  width:28px; height:28px; border-radius:50%; background:var(--soil);
+  color:var(--wheat); font-family:var(--mono); font-size:0.75rem; font-weight:700;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.rm-content .rm-title { font-weight:600; color:var(--soil); margin-bottom:3px; }
+.rm-content .rm-desc { font-size:0.83rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/" class="nav-brand">🌾 KrishiSearch</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Search</a>
+    <a href="/compare" class="nav-link">Compare Models</a>
+    <a href="/admin" class="nav-link">Admin</a>
+    <a href="/about" class="nav-link active">About</a>
+  </div>
+</nav>
+
+<div class="about-page">
+  <div class="about-hero">
+    <span class="about-badge">Research Project · Information Retrieval</span>
+    <h1 class="about-title">KrishiSearch</h1>
+    <p class="about-subtitle">A multi-model Information Retrieval system designed to help farmers access agricultural knowledge — crop diseases, treatments, fertilizers, market prices, and government schemes.</p>
+  </div>
+
+  <!-- System Architecture -->
+  <div class="section">
+    <h2 class="section-title">🏗️ System Architecture</h2>
+    <pre class="arch-box">
+┌─────────────────────────────────────────────────────────────────────┐
+│                        KrishiSearch Architecture                    │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  USER QUERY                                                         │
+│      │                                                              │
+│      ▼                                                              │
+│  ┌───────────────────────────────────────────────────────────┐      │
+│  │              NLP PREPROCESSING PIPELINE                   │      │
+│  │  Tokenization → Stopword Removal → Stemming → Expansion   │      │
+│  └───────────────────────────┬───────────────────────────────┘      │
+│                              │                                      │
+│      ┌───────────────────────┼────────────────────┐                 │
+│      ▼                       ▼                    ▼                 │
+│  ┌───────┐             ┌──────────┐          ┌─────────┐            │
+│  │  BM25 │             │ TF-IDF / │          │ Boolean │            │
+│  │Ranking│             │   VSM    │          │Retrieval│            │
+│  └───┬───┘             └────┬─────┘          └────┬────┘            │
+│      │                      │                     │                 │
+│      └──────────┬───────────┘─────────────────────┘                │
+│                 ▼                                                   │
+│         ┌──────────────┐                                            │
+│         │ INVERTED     │                                            │
+│         │ INDEX        │  ← Built from SQLite Document Store        │
+│         └──────┬───────┘                                            │
+│                ▼                                                    │
+│         ┌──────────────┐                                            │
+│         │ RANKED       │  Precision · Recall · F1 · MAP             │
+│         │ RESULTS      │                                            │
+│         └──────────────┘                                            │
+│                                                                     │
+│  DATASET: Agricultural JSON → SQLite (15+ crops, 15 documents)      │
+└─────────────────────────────────────────────────────────────────────┘
+    </pre>
+  </div>
+
+  <!-- IR Pipeline -->
+  <div class="section">
+    <h2 class="section-title">⚙️ IR Processing Pipeline</h2>
+    <div class="pipeline">
+      <div class="pipe-step"><div class="pipe-label">Step 1</div><div class="pipe-name">Raw Query</div></div>
+      <div class="pipe-step"><div class="pipe-label">Step 2</div><div class="pipe-name">Spell Correct</div></div>
+      <div class="pipe-step"><div class="pipe-label">Step 3</div><div class="pipe-name">Tokenize</div></div>
+      <div class="pipe-step"><div class="pipe-label">Step 4</div><div class="pipe-name">Stop Words</div></div>
+      <div class="pipe-step"><div class="pipe-label">Step 5</div><div class="pipe-name">Stem</div></div>
+      <div class="pipe-step"><div class="pipe-label">Step 6</div><div class="pipe-name">Expand</div></div>
+      <div class="pipe-step"><div class="pipe-label">Step 7</div><div class="pipe-name">Score & Rank</div></div>
+    </div>
+  </div>
+
+  <!-- IR Concepts -->
+  <div class="section">
+    <h2 class="section-title">📖 IR Concepts Implemented</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+      <thead>
+        <tr style="background:var(--paper);">
+          <th style="padding:10px 14px;text-align:left;font-family:var(--mono);font-size:0.75rem;color:var(--muted);">Concept</th>
+          <th style="padding:10px 14px;text-align:left;font-family:var(--mono);font-size:0.75rem;color:var(--muted);">Description</th>
+          <th style="padding:10px 14px;text-align:left;font-family:var(--mono);font-size:0.75rem;color:var(--muted);">File</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Inverted Index</td><td style="padding:10px 14px;color:var(--muted)">term→{doc_id:[positions]} mapping</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">ir_models.py:InvertedIndex</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">BM25</td><td style="padding:10px 14px;color:var(--muted)">Okapi BM25 probabilistic ranking</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">ir_models.py:BM25</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">TF-IDF</td><td style="padding:10px 14px;color:var(--muted)">Term frequency × inverse document frequency</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">ir_models.py:TFIDF</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Vector Space Model</td><td style="padding:10px 14px;color:var(--muted)">Documents as TF-IDF vectors</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">ir_models.py:TFIDF</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Cosine Similarity</td><td style="padding:10px 14px;color:var(--muted)">Query-document vector similarity</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">ir_models.py:cosine_similarity</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Boolean Retrieval</td><td style="padding:10px 14px;color:var(--muted)">AND/OR/NOT set operations</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">ir_models.py:BooleanRetrieval</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Tokenization</td><td style="padding:10px 14px;color:var(--muted)">Text splitting and normalization</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">preprocessor.py:tokenize</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Stopword Removal</td><td style="padding:10px 14px;color:var(--muted)">Filter 100+ common English stop words</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">preprocessor.py:remove_stopwords</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Stemming</td><td style="padding:10px 14px;color:var(--muted)">Porter-like suffix stripping</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">preprocessor.py:simple_stem</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Query Expansion</td><td style="padding:10px 14px;color:var(--muted)">Agricultural synonym expansion</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">preprocessor.py:expand_query</td></tr>
+        <tr style="border-bottom:1px solid var(--paper)"><td style="padding:10px 14px;font-weight:600">Spell Correction</td><td style="padding:10px 14px;color:var(--muted)">Edit-distance-1 correction</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">preprocessor.py:spell_correct</td></tr>
+        <tr><td style="padding:10px 14px;font-weight:600">Precision/Recall/F1/MAP</td><td style="padding:10px 14px;color:var(--muted)">Standard IR evaluation metrics</td><td style="padding:10px 14px;font-family:var(--mono);font-size:0.78rem">ir_models.py:IREvaluator</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="section">
+    <h2 class="section-title">🛠️ Technology Stack</h2>
+    <div class="tech-grid">
+      <div class="tech-item"><div class="tech-cat">BACKEND</div><div class="tech-name">Python Flask</div><div class="tech-desc">REST API server, routing, session management</div></div>
+      <div class="tech-item"><div class="tech-cat">DATABASE</div><div class="tech-name">SQLite</div><div class="tech-desc">Document store, inverted index cache, search history</div></div>
+      <div class="tech-item"><div class="tech-cat">FRONTEND</div><div class="tech-name">HTML/CSS/JS</div><div class="tech-desc">Responsive UI, dynamic search, modal system</div></div>
+      <div class="tech-item"><div class="tech-cat">IR ENGINE</div><div class="tech-name">Custom Python</div><div class="tech-desc">BM25, TF-IDF, Boolean — implemented from scratch</div></div>
+      <div class="tech-item"><div class="tech-cat">NLP</div><div class="tech-name">Custom Preprocessor</div><div class="tech-desc">Tokenizer, stemmer, spell corrector — no external deps</div></div>
+      <div class="tech-item"><div class="tech-cat">FONTS</div><div class="tech-name">Google Fonts</div><div class="tech-desc">Playfair Display + IBM Plex Mono + DM Sans</div></div>
+    </div>
+  </div>
+
+  <!-- Roadmap -->
+  <div class="section">
+    <h2 class="section-title">🗺️ Development Roadmap</h2>
+    <ul class="roadmap">
+      <li><div class="rm-num">1</div><div class="rm-content"><div class="rm-title">✅ Core IR Engine</div><div class="rm-desc">Inverted index, BM25, TF-IDF, Boolean retrieval, cosine similarity</div></div></li>
+      <li><div class="rm-num">2</div><div class="rm-content"><div class="rm-title">✅ NLP Pipeline</div><div class="rm-desc">Tokenization, stopword removal, stemming, query expansion, spell correction</div></div></li>
+      <li><div class="rm-num">3</div><div class="rm-content"><div class="rm-title">✅ Agricultural Dataset</div><div class="rm-desc">15 crops, 15 disease/advisory documents with rich metadata</div></div></li>
+      <li><div class="rm-num">4</div><div class="rm-content"><div class="rm-title">✅ REST API + Flask Backend</div><div class="rm-desc">Search, compare, suggest, history, admin, evaluation endpoints</div></div></li>
+      <li><div class="rm-num">5</div><div class="rm-content"><div class="rm-title">✅ Responsive Frontend</div><div class="rm-desc">Search UI, model comparison, admin panel, detail modals</div></div></li>
+      <li><div class="rm-num">6</div><div class="rm-content"><div class="rm-title">⏳ Kannada/Hindi Support</div><div class="rm-desc">Multilingual query handling and document storage</div></div></li>
+      <li><div class="rm-num">7</div><div class="rm-content"><div class="rm-title">⏳ Semantic Search (BERT)</div><div class="rm-desc">Dense embeddings using sentence-transformers for semantic matching</div></div></li>
+      <li><div class="rm-num">8</div><div class="rm-content"><div class="rm-title">⏳ Voice Search</div><div class="rm-desc">Web Speech API integration for voice queries</div></div></li>
+    </ul>
+  </div>
+
+  <!-- References -->
+  <div class="section">
+    <h2 class="section-title">📚 References</h2>
+    <ul class="ref-list">
+      <li><span class="ref-num">1]</span> Manning, C. D., Raghavan, P., & Schütze, H. (2008). <em>Introduction to Information Retrieval.</em> Cambridge University Press.</li>
+      <li><span class="ref-num">2]</span> Robertson, S. E., & Sparck Jones, K. (1976). Relevance weighting of search terms. <em>Journal of the American Society for Information Science, 27(3)</em>, 129-146.</li>
+      <li><span class="ref-num">3]</span> Salton, G., & McGill, M. J. (1983). <em>Introduction to Modern Information Retrieval.</em> McGraw-Hill.</li>
+      <li><span class="ref-num">4]</span> Robertson, S., & Zaragoza, H. (2009). The Probabilistic Relevance Framework: BM25 and Beyond. <em>Foundations and Trends in IR, 3(4)</em>, 333-389.</li>
+      <li><span class="ref-num">5]</span> Baeza-Yates, R., & Ribeiro-Neto, B. (2011). <em>Modern Information Retrieval.</em> ACM Press.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

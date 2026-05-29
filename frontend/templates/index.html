@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KrishiSearch — Farmer Support Search Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/main.css"/>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <a href="/" class="nav-brand">🌾 KrishiSearch</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link active">Search</a>
+    <a href="/compare" class="nav-link">Compare Models</a>
+    <a href="/admin" class="nav-link">Admin</a>
+    <a href="/about" class="nav-link">About</a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🧪 IR Research Project</div>
+    <h1 class="hero-title">KrishiSearch</h1>
+    <p class="hero-subtitle">AI-powered agricultural search engine<br/>using Information Retrieval models</p>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input"
+               placeholder="e.g. yellow spots on tomato leaves..."
+               autocomplete="off" spellcheck="false"/>
+        <button class="search-btn" id="searchBtn">Search</button>
+      </div>
+      <div class="search-suggestions" id="suggestions"></div>
+    </div>
+
+    <!-- Model Selector -->
+    <div class="model-selector">
+      <label class="model-label">IR Model:</label>
+      <div class="model-tabs">
+        <button class="model-tab active" data-model="bm25">BM25</button>
+        <button class="model-tab" data-model="tfidf">TF-IDF / VSM</button>
+        <button class="model-tab" data-model="boolean">Boolean</button>
+      </div>
+    </div>
+
+    <!-- Example Queries -->
+    <div class="example-queries">
+      <span class="example-label">Try:</span>
+      <button class="example-chip" onclick="setQuery('yellow spots on tomato leaves')">yellow spots on tomato</button>
+      <button class="example-chip" onclick="setQuery('best fertilizer for paddy')">fertilizer for paddy</button>
+      <button class="example-chip" onclick="setQuery('cotton leaf curl treatment')">cotton leaf curl</button>
+      <button class="example-chip" onclick="setQuery('government scheme for farmers')">govt schemes</button>
+      <button class="example-chip" onclick="setQuery('weather advisory for maize farming')">maize weather</button>
+    </div>
+  </div>
+</header>
+
+<!-- Filters Bar -->
+<div class="filters-bar" id="filtersBar" style="display:none">
+  <div class="filters-inner">
+    <span class="filter-label">Filter by crop:</span>
+    <div class="filter-chips" id="categoryChips">
+      <button class="filter-chip active" data-cat="">All</button>
+      <button class="filter-chip" data-cat="Cereal">🌾 Cereal</button>
+      <button class="filter-chip" data-cat="Vegetable">🥦 Vegetable</button>
+      <button class="filter-chip" data-cat="Cash Crop">💰 Cash Crop</button>
+      <button class="filter-chip" data-cat="Fruit">🍌 Fruit</button>
+      <button class="filter-chip" data-cat="Oilseed">🌻 Oilseed</button>
+      <button class="filter-chip" data-cat="Weather">🌦️ Weather</button>
+      <button class="filter-chip" data-cat="Market">📊 Market</button>
+    </div>
+    <div class="result-count" id="resultCount"></div>
+  </div>
+</div>
+
+<!-- Results Section -->
+<main class="results-section" id="resultsSection">
+  <!-- Query processing info -->
+  <div class="query-info" id="queryInfo"></div>
+
+  <!-- Results Grid -->
+  <div class="results-grid" id="resultsGrid"></div>
+
+  <!-- No results -->
+  <div class="no-results" id="noResults" style="display:none">
+    <div class="no-results-icon">🔎</div>
+    <h3>No results found</h3>
+    <p>Try different keywords or check spelling</p>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading" style="display:none">
+    <div class="loading-dots">
+      <span></span><span></span><span></span>
+    </div>
+    <p>Searching agricultural knowledge base...</p>
+  </div>
+</main>
+
+<!-- Search History Panel -->
+<div class="history-panel" id="historyPanel">
+  <div class="history-header">
+    <h3>🕐 Recent Searches</h3>
+    <button onclick="loadHistory()" class="refresh-btn">↻</button>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal" id="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar" id="statsBar"></div>
+
+<script src="/static/js/search.js"></script>
+</body>
+</html>
